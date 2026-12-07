@@ -1,0 +1,26 @@
+{
+  "ATL24 — 88.994 puntos; profundidad (m)": {
+    "valida": true,
+    "objetos": 88994
+  },
+  "Celdas 250 m con observaciones": {
+    "valida": true,
+    "objetos": 1143
+  },
+  "Muestra inicial — 7.085 puntos": {
+    "valida": true,
+    "objetos": 7085
+  },
+  "Referencia ATL24 de los dos tramos ATL03": {
+    "valida": true,
+    "objetos": 786
+  },
+  "Revisar >25 m — no excluidos": {
+    "valida": true,
+    "objetos": 23
+  },
+  "Área de consulta (no máscara marina)": {
+    "valida": true,
+    "objetos": 1
+  }
+}

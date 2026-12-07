@@ -1,0 +1,196 @@
+---
+title: "Estimación batimétrica multifecha mediante ICESat-2 ATL24 y Sentinel-2 en un sector de San Bernardo"
+subtitle: "Análisis y Modelamiento Espacial · Trabajo final"
+citeproc: true
+csl: apa.csl
+author: "Viviana Andrea Peña González"
+date: "2026-12-03"
+---
+
+# Resumen
+
+Se amplió la calibración batimétrica ATL24–Sentinel-2 priorizando fechas que aportan celdas nuevas de muestreo. El conjunto final contiene 14.453 píxeles-fecha en 11 fechas ATL24 y 10 escenas ópticas. La cobertura efectiva de muestras pasó de 438 a 838 celdas de 250 m. Random Forest obtuvo RMSE espacial de 1,20 m y temporal de 1,54 m; la razón azul-verde obtuvo 1,79 y 1,91 m, respectivamente. La evaluación temporal reserva escenas ópticas completas, incluyendo todas las fechas lidar que comparten una imagen. La interpolación IDW obtuvo RMSE espacial de 2,95 m y temporal de 2,23 m. Se generaron una superficie IDW de soporte limitado y predicciones ópticas para el 31 de marzo de 2026. Las superficies son exploratorias y no tienen validación de campo.
+
+# Introducción y problema
+
+La caracterización del relieve submarino somero requiere observaciones de profundidad suficientemente distribuidas. Los puntos lidar satelital permiten observar el fondo a lo largo de trayectorias, mientras que la imagen multiespectral proporciona información continua cuya relación con la profundidad depende también de la columna de agua, el sustrato y las condiciones de adquisición. Su integración permite formular un modelo empírico de estimación, cuya utilidad debe comprobarse fuera de los puntos empleados para ajustarlo.
+
+Wu y colaboradores [@wu2026] integran ATL03 e imágenes multiespectrales mediante modelos empíricos y Random Forest en un lago. Este estudio adapta el principio de calibración lidar–óptica al medio costero, utilizando ATL24 ya procesado. No reproduce su extracción ATL03, la totalidad de sus variables ni su estimación de almacenamiento. Tampoco dispone de sus observaciones de campo para evaluar exactitud absoluta.
+
+La pregunta es: **¿qué capacidad presentan la interpolación por distancia y los modelos ópticos calibrados con ATL24 para estimar profundidades reservadas espacial y temporalmente en San Bernardo?** La prueba conserva fechas separadas para reconocer la variabilidad entre adquisiciones, en lugar de tratar todos los puntos e imágenes como una superficie contemporánea.
+
+# Objetivos
+
+**Objetivo general.** Evaluar la estimación batimétrica mediante la integración multifecha de ATL24 y Sentinel-2 en un sector de San Bernardo.
+
+Los objetivos específicos son:
+
+1. Preparar parejas de adquisiciones próximas y muestras con soporte espacial comparable.
+2. Comparar IDW y dos modelos ópticos con una referencia de media bajo particiones comunes.
+3. Representar las superficies y distinguir el dominio próximo a las muestras de la predicción óptica extendida.
+4. Identificar los límites de transferencia espacial y temporal y su utilidad para orientar observaciones futuras.
+
+# Área y datos
+
+El dominio corresponde a la intersección de la ventana 9,65–9,95° N y 75,95–75,60° O con el límite del Parque Nacional Natural Los Corales del Rosario y de San Bernardo, con 559,68 km² de tierra y agua. El vector proviene de RUNAP/Parques Nacionales Naturales de Colombia (AP_ID 67), con actualización de atributo de 2016 y metadatos publicados en 2022; se utiliza como límite administrativo, no como máscara de cobertura coralina [@pnnrunap]. El inventario ATL24 V003 contiene 88.994 puntos seleccionados en 41 adquisiciones [@atl24; @atl24dic]. La prueba óptica utiliza un subconjunto; no emplea automáticamente todo el inventario multitemporal como entrenamiento.
+
+Se partió de cuatro fechas y se seleccionaron hasta ocho adicionales entre adquisiciones con al menos 100 puntos, usando una selección secuencial por máxima ganancia de celdas ocupadas de 250 m respecto al conjunto ya elegido. La selección no usa profundidades ni desempeño del modelo. Una candidata, 17 de enero de 2019, no aportó escena compatible con los requisitos del catálogo y procesamiento. Se conservaron 11 fechas y se verificó nuevamente la cobertura después de los filtros ópticos. El criterio aumenta la extensión observada, pero no garantiza uniformidad ni completa los vacíos sin datos.
+
+Se consultó Earth Search dentro de ±15 días de cada fecha ATL24. Se exigieron cobertura de al menos 95 % de los puntos y activos COG con offset BOA declarado como aplicado. Se revisaron todos los candidatos elegibles con SCL en una cuadrícula de diagnóstico de 100 m. La puntuación fue la media de dos fracciones: agua SCL=6 en celdas únicas ocupadas por las muestras, y área despejada SCL=4,5,6,7 en el dominio. No se usaron profundidades ni errores del modelo para elegir imágenes. Entre candidatos a menos de 0,005 de la mejor puntuación se priorizó la menor separación temporal. Las nubes/sombras incluyen clases 3,8,9,10; el resto puede incluir tierra, píxeles no válidos o no clasificados. Las fracciones se calculan sobre todo el AOI, no solo su parte marina.
+
+| ATL24 | Sentinel-2 | Separación (días) |
+|---|---|---|
+| 2026-04-04 | 2026-03-31 | 4 |
+| 2024-07-07 | 2024-06-29 | 8 |
+| 2023-01-05 | 2023-01-06 | 1 |
+| 2024-12-31 | 2025-01-10 | 10 |
+| 2025-04-06 | 2025-04-15 | 9 |
+| 2026-03-30 | 2026-03-31 | 1 |
+| 2020-10-09 | 2020-10-18 | 9 |
+| 2020-04-15 | 2020-04-16 | 1 |
+| 2024-01-08 | 2024-01-06 | 2 |
+| 2021-04-14 | 2021-04-21 | 7 |
+| 2022-10-10 | 2022-10-03 | 7 |
+
+Esta clasificación automática orienta la selección y no garantiza ausencia de nubes finas, brillo solar o turbidez. La selección de junio de 2024 aún conserva áreas contaminadas que se excluyen de la extracción. Las separaciones de hasta diez días aumentan la incertidumbre por variaciones de nivel y propiedades ópticas.
+
+![Comparación en color real con el mismo estiramiento: escena anterior del 5 de abril y escena revisada del 31 de marzo de 2026.](recursos/sdb_despejado/comparacion_nubes.png){width=100%}
+
+# Análisis de sistemas y metodología
+
+La organización adapta las cuatro etapas del análisis de sistemas de @grant2001: desarrollo conceptual, formulación cuantitativa, evaluación y uso del modelo. Se construye un modelo espacial empírico de observación y predicción; no una simulación dinámica de procesos sedimentarios ni un balance de flujos. La dimensión temporal se utiliza para evaluar transferencia entre adquisiciones.
+
+![Organización del estudio mediante el enfoque de análisis de sistemas. Elaboración propia adaptada de Grant et al. (2001).](recursos/sdb_cobertura/sistema_amep.png){#fig-sistema width=90%}
+
+## Modelo conceptual
+
+El sistema es el fondo somero y su observación a través de la columna de agua. Las entradas son profundidad ATL24, reflectancias azul, verde, roja e infrarroja cercana, clasificación de escena, posición y fecha. La relación observada está condicionada por turbidez, reflectancia del fondo, iluminación, atmósfera residual, oleaje y nivel del agua. Las salidas son predicciones de profundidad y diagnósticos de transferencia; las diferencias entre mapas no se interpretan como cambios del fondo.
+
+La variable objetivo es la profundidad relativa a la superficie local. El dominio espacial y las fechas delimitan el sistema observado; las propiedades del agua, el nivel del mar y la reflectancia del sustrato son condiciones externas no medidas independientemente. Se plantea que la información espectral puede aportar capacidad predictiva adicional a la proximidad espacial; esta hipótesis se examina comparando modelos en las mismas particiones.
+
+## Preparación y soporte espacial
+
+Se utilizaron las bandas B2 (azul), B3 (verde), B4 (roja) y B8 (NIR), de 10 m. NDWI se calculó como $(B3-B8)/(B3+B8)$. La clasificación SCL, originalmente de 20 m, se llevó a la cuadrícula de 10 m mediante vecino más próximo; esto no aumenta su detalle real. La máscara exige interior del área de estudio, SCL igual a 6 (agua), NDWI positivo, reflectancias mayores que cero y menores que uno, y reflectancias azul y verde superiores a 0,0011 para estabilizar la razón logarítmica.
+
+Los activos seleccionados declaran `earthsearch:boa_offset_applied=true`. Se convirtió el valor digital mediante factor 0,0001, sin restar nuevamente el offset BOA. Existe una inconsistencia entre esta propiedad y el offset genérico de los activos STAC; esta decisión se conserva en los metadatos del ejercicio. No se aplicó una corrección atmosférica específica para agua ni eliminación de brillo solar. Por ello, la reflectancia no se asume libre de efectos de superficie o atmósfera.
+
+Una comprobación inicial con NIR menor que 0,05 conservó solo 29 píxeles en abril de 2026. Ese umbral se descartó antes de ajustar los modelos por carecer de calibración local y se mantuvo la máscara SCL–NDWI en todas las fechas. Esta decisión no demuestra que los píxeles restantes carezcan de brillo solar.
+
+Se conservaron profundidades ATL24 entre 0,5 y 20 m y se calculó la mediana de los fotones por píxel y fecha, de modo que numerosos fotones en un mismo píxel no se trataran como observaciones espectrales independientes. Cada píxel-fecha recibió igual peso. Las profundidades son relativas a la superficie local; no se aplicó corrección de marea ni una segunda corrección de refracción sobre ATL24.
+
+## Modelos cuantitativos
+
+**Razón azul-verde.** Se ajustó una regresión lineal de profundidad sobre $r=ln(1000 R_b)/ln(1000 R_g)$, donde $R_b$ y $R_g$ son reflectancias azul y verde. El factor 1000 se fijó antes del ajuste. Los coeficientes se estimaron únicamente con el entrenamiento de cada partición.
+
+**Random Forest.** Se emplearon 200 árboles, mínimo de cinco muestras por hoja y semilla 42. Los predictores fueron las cuatro reflectancias, la razón azul-verde y NDWI. No se incluyeron coordenadas ni fecha como predictores. Los parámetros se mantuvieron fijos; no se optimizaron con la evaluación externa.
+
+**Referencias.** Se estimaron la media de profundidad del entrenamiento e IDW con 12 vecinos y potencia 2. IDW usa distancias UTM 18N, con distancia mínima numérica de 1 m. Se trata de una referencia espacial de parámetros fijos, sin ajuste ni barreras costeras; no representa una comparación exhaustiva entre técnicas de interpolación. Kriging ordinario no fue ejecutado en esta prueba.
+
+IDW estima la profundidad mediante:
+
+$$\widehat D(s)=\frac{\sum_{i=1}^{12}w_iD_i}{\sum_{i=1}^{12}w_i},\qquad w_i=\frac{1}{\max(d_i,1\ \mathrm{m})^2}.$$
+
+Se conservan los registros píxel-fecha como en la evaluación: distintas fechas de una ubicación pueden ocupar varios vecinos. Esto da mayor representación a ubicaciones observadas repetidamente y no equivale a interpolar doce ubicaciones únicas. La distancia mínima evita una singularidad y no obliga al modelo a reproducir exactamente una observación coincidente. No se estimó semivariograma ni se ajustaron potencia y vecindad para escoger su mejor combinación. El contraste evalúa esta configuración concreta de IDW, no la superioridad universal de una familia de métodos.
+
+
+## Evaluación
+
+Se aplicaron dos protocolos complementarios sobre las mismas 14.453 observaciones:
+
+1. **Espacial:** cinco particiones por bloques UTM de 1 km. Todas las fechas de una ubicación pertenecen al mismo bloque. Se retiraron del entrenamiento las observaciones situadas a menos de 100 m de cualquier punto reservado.
+2. **Temporal:** se reservó una escena Sentinel-2 completa, incluyendo todas las fechas ATL24 asociadas a esa imagen, y se entrenó con las escenas restantes. Esto evita compartir una misma imagen entre entrenamiento y prueba. Puede existir coincidencia espacial entre escenas; este protocolo evalúa transferencia temporal y no independencia espacial simultánea.
+
+Se calcularon MAE, RMSE, sesgo y R² sobre predicciones externas a cada ajuste. Las métricas agrupadas ponderan cada observación píxel-fecha por igual, por lo que las fechas con más muestras tienen mayor peso. Las métricas por partición se conservan por separado. No se recortaron las predicciones de evaluación para mejorar los errores. Un R² negativo indica desempeño inferior a la media de las observaciones evaluadas; no debe confundirse con correlación negativa.
+
+![Separación de entrenamiento y evaluación en los dos protocolos. La comparación utiliza registros reservados, no los valores empleados en el ajuste.](recursos/sdb_cobertura/validacion_amep.png){#fig-validacion width=90%}
+
+## Uso y dominio de las superficies
+
+Después de evaluar, se generó IDW con todos los registros de calibración en la cuadrícula de 10 m y con la misma vecindad y potencia. Su representación se limitó al agua ópticamente válida del 31 de marzo de 2026 a una distancia máxima de 500 m de alguna muestra histórica. La fecha define la máscara de agua, no la fecha de las profundidades interpoladas. Esta salida multifecha no constituye una observación simultánea. No hay barreras costeras en el cálculo: excluir tierra de la representación no impide que vecinos a ambos lados de una isla se combinen.
+
+Los modelos ópticos se aplicaron a la imagen de referencia del 31 de marzo de 2026, con calibración multifecha. Se conservó una versión restringida a 500 m y rangos marginales del entrenamiento, y se generó una versión extendida sobre el agua válida sin esos dos recortes. Esta última incluye extrapolación; se acompañó de distancia a las muestras y diagnóstico de rango espectral. El intervalo de representación es de 0,5 a 20 m; los valores predichos fuera del rango se excluyen, no se fuerzan a sus extremos. No se construyó un mosaico de profundidades entre fechas.
+
+El radio de 500 m es exploratorio, no un límite de precisión demostrado. Estar dentro de rangos individuales tampoco garantiza ausencia de extrapolación multivariada. Las áreas sin estimación no equivalen a profundidad cero; corresponden a exclusiones de las máscaras o del rango de representación.
+
+# Resultados
+
+La ampliación conservó 14.453 píxeles-fecha. Las celdas de 250 m con muestras ópticas válidas aumentaron de 438 a 838, con 400 celdas nuevas (91,3 % de incremento). Esta métrica indica extensión del muestreo y no cobertura continua del fondo. Los vacíos restantes se mantienen explícitos.
+
+| Fecha ATL24 | Fotones utilizables | Píxeles-fecha |
+|---|---|---|
+| 2026-04-04 | 6936 | 2043 |
+| 2024-07-07 | 8263 | 2038 |
+| 2023-01-05 | 7079 | 1636 |
+| 2024-12-31 | 6127 | 1900 |
+| 2025-04-06 | 5097 | 1907 |
+| 2026-03-30 | 4733 | 1346 |
+| 2020-10-09 | 2777 | 1056 |
+| 2020-04-15 | 3095 | 1025 |
+| 2024-01-08 | 2152 | 697 |
+| 2021-04-14 | 466 | 311 |
+| 2022-10-10 | 1275 | 494 |
+
+![Cobertura efectiva de muestras antes y después de la ampliación. La unidad de comparación es la celda ocupada de 250 m, no el número de fotones.](recursos/sdb_cobertura/cobertura_antes_despues.png){width=100%}
+
+| Evaluación | Modelo | MAE (m) | RMSE (m) | R² |
+|---|---|---|---|---|
+| Espacial | Media | 1.779 | 2.504 | -0.006 |
+| Espacial | IDW | 1.798 | 2.947 | -0.395 |
+| Espacial | Razon azul-verde | 1.314 | 1.795 | 0.483 |
+| Espacial | Random Forest | 0.822 | 1.198 | 0.77 |
+| Temporal | Media | 1.788 | 2.503 | -0.006 |
+| Temporal | IDW | 1.352 | 2.231 | 0.201 |
+| Temporal | Razon azul-verde | 1.418 | 1.909 | 0.415 |
+| Temporal | Random Forest | 1.086 | 1.54 | 0.619 |
+
+Random Forest obtuvo RMSE espacial de 1,20 m y temporal de 1,54 m; la razón azul-verde obtuvo 1,79 y 1,91 m, respectivamente. Las particiones temporales mantienen juntas las fechas ATL24 que utilizan una misma escena. Las diferencias frente al ensayo anterior combinan nuevas fechas, nueva distribución espacial y cambio de particiones; no son un experimento controlado del efecto de aumentar la muestra.
+
+![Predicciones fuera del entrenamiento en la ampliación final.](recursos/sdb_cobertura/evaluacion_multifecha.png){width=100%}
+
+## Interpolación y superficies ópticas
+
+La superficie IDW representa 125.43 km² de agua válida próxima a las muestras. Conserva 14.453 registros píxel-fecha en 14,398 ubicaciones. La comparación cartográfica presenta IDW y los modelos ópticos con una escala común y la misma restricción de distancia; no corresponde a una nueva evaluación de exactitud.
+
+![IDW y estimaciones ópticas en el entorno de las muestras. El soporte común permite comparar patrones sin confundir diferencias de extensión con diferencias de profundidad.](recursos/sdb_cobertura/comparacion_idw_optica.png){#fig-idw width=100%}
+
+IDW utiliza únicamente vecindad y profundidad: la forma de su superficie está condicionada por la distribución en trayectorias. Los modelos ópticos incorporan variación espectral entre estas trayectorias, aunque parte de esa variación puede corresponder a efectos del agua y de la superficie en lugar del relieve.
+
+La superficie óptica extendida de Random Forest cubre 524,34 km², con 398,91 km² a más de 500 m de las muestras y 1,28 km² con al menos un predictor fuera del rango marginal. Estos dos diagnósticos pueden superponerse. La extensión no implica que el fondo sea ópticamente visible en toda el área.
+
+![Predicción extendida en la imagen del 31 de marzo de 2026. La calibración incluye varias fechas; el producto no es un mosaico ni una batimetría validada de toda el área.](recursos/sdb_cobertura/profundidad_continua.png){#fig-optica width=100%}
+
+![Distancia a las muestras y dominio espectral. Los diagnósticos permiten localizar predicciones con menor respaldo, pero no cuantifican incertidumbre vertical.](recursos/sdb_cobertura/diagnostico_dominio.png){#fig-dominio width=100%}
+
+
+# Discusión y límites
+
+La selección por calidad local amplió el respaldo observacional y redujo la dependencia de una sola imagen próxima pero nublada. El porcentaje de nube de la tesela resultó insuficiente para decidir: la calidad se evaluó sobre el dominio y las celdas de las muestras. Aun así, SCL no identifica todos los efectos ópticos y la búsqueda no garantiza una imagen adecuada en toda la superficie marina.
+
+La evaluación temporal y la espacial prueban condiciones distintas. El mejor desempeño en bloques no asegura transferencia a otra fecha. Las diferencias entre modelos se interpretan únicamente para las particiones y fechas examinadas; no se atribuyen causalmente a turbidez, marea o sustrato sin información independiente. Tampoco se interpreta una mejora frente al ensayo anterior como prueba aislada del beneficio de una imagen despejada, porque cambió el conjunto de muestras.
+
+Los datos de evaluación siguen siendo ATL24. No existe validación con ecosonda y las profundidades no se redujeron a un datum mareal común. El procesamiento L2A no equivale a corrección atmosférica especializada para agua y no se corrigió brillo solar. La separación temporal de las parejas y las diferencias de cobertura limitan la interpretación de las superficies. Los espacios sin predicción se conservan deliberadamente; no se rellenan para aparentar cobertura continua.
+
+## Interpretación comparativa y uso del modelo
+
+Con las particiones espaciales empleadas, IDW obtuvo RMSE de 2,95 m y R² de −0,395, frente a RMSE de 2,50 m de la referencia de media. La proximidad geométrica, bajo esta configuración y distribución de muestras, no bastó para predecir los bloques reservados. La ausencia de barreras, las observaciones repetidas entre fechas y la distribución por trayectorias son limitaciones del diseño; no se aislaron sus efectos mediante experimentos adicionales.
+
+Random Forest obtuvo el menor error de los modelos examinados: RMSE de 1,20 m espacial y 1,54 m temporal. El resultado respalda utilidad predictiva de las variables ópticas frente a las referencias simples en este conjunto, no una exactitud hidrográfica de toda la superficie. La razón azul-verde ofrece una formulación más sencilla, con errores mayores en ambas pruebas. Ningún modelo permite atribuir las diferencias observadas a cambios del fondo.
+
+Las zonas alejadas de ATL24 y los sectores de desacuerdo entre modelos son candidatos para priorizar futura verificación, no recomendaciones de ubicación de parcelas coralinas. El producto puede orientar una evaluación preliminar de disponibilidad de información y diseño de muestreo. No se propone para navegación, cálculo de volúmenes o decisiones de manejo que requieran profundidades verificadas.
+
+En términos del análisis de sistemas, la evaluación retroalimenta el modelo conceptual: una superficie visualmente continua no resuelve la falta de observaciones ni la influencia de condiciones externas no medidas. Las siguientes mejoras justificadas serían incorporar sondas independientes, controlar la referencia mareal y evaluar alternativas de interpolación con parámetros seleccionados dentro del entrenamiento. Estas actividades quedan fuera del alcance ejecutado y no se presentan como resultados.
+
+# Conclusiones
+
+1. La ampliación reunió 11 fechas ATL24 y aumentó las celdas con muestras válidas de 438 a 838; no garantiza una cobertura uniforme de toda el área.
+2. Random Forest obtuvo RMSE espacial de 1,20 m y temporal de 1,54 m; la razón azul-verde obtuvo 1,79 y 1,91 m, respectivamente.
+3. La viabilidad se limita a una estimación exploratoria evaluada respecto a ATL24. No se demuestra exactitud hidrográfica ni estabilidad frente a cualquier condición óptica.
+4. La imagen de referencia del 31 de marzo de 2026 permitió representar una superficie óptica extendida. Sus 524,34 km² son cobertura de predicción experimental, no área del fondo validada; 398,91 km² están a más de 500 m de las muestras.
+5. IDW se implementó y cartografió con 12 vecinos y potencia 2. Su RMSE espacial de 2,95 m superó el de la referencia de media; esta configuración no ofrece respaldo para reconstruir por sí sola los vacíos amplios. No se ejecutó kriging ni se realizó una comparación exhaustiva de interpoladores.
+
+
+# Reproducibilidad
+
+Los scripts `seleccionar_s2_cobertura.py`, `preparar_sdb_cobertura.py`, `modelar_sdb_cobertura.py` y `cerrar_cobertura_sdb.py` conservan búsqueda completa, escenas, recortes, muestras, particiones, predicciones, métricas y superficies. El cuaderno `SDB_Sentinel2_ATL24.ipynb` permite ejecutar y consultar el procedimiento. Los GeoTIFF y GeoPackage se integran en el proyecto QGIS compartido. Los ensayos anteriores se conservan en `resultados/sdb` y `resultados/sdb_multifecha`; la revisión de cuatro fechas está en `resultados/sdb_despejado` y el cierre vigente en `resultados/sdb_cobertura`.
+
+La superficie IDW y los diagramas se reproducen con `scripts/completar_amep_productos.py`; sus parámetros y conteos se conservan en `resultados/sdb_cobertura/idw_manifest.json`. La superficie óptica extendida y sus diagnósticos se generan con `scripts/generar_sdb_continua.py` y `scripts/graficar_dominio_sdb.py`.

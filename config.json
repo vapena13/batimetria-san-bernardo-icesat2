@@ -1,0 +1,28 @@
+{
+  "datos": "datos/ATL24",
+  "parque": "datos/parque.zip",
+  "archivos": [
+    "ATL24_20260404101254_03093101_007_01_003_01.h5",
+    "ATL24_20260428210257_06823107_007_01_003_01.h5",
+    "ATL24_20260503084852_07513101_007_01_003_01.h5"
+  ],
+  "ventana": [
+    -75.95,
+    9.65,
+    -75.6,
+    9.95
+  ],
+  "confianza_principal": 0.9,
+  "umbrales": [
+    0.0,
+    0.5,
+    0.7,
+    0.9,
+    0.95,
+    0.99
+  ],
+  "agregacion_m": 20,
+  "min_fotones_bin": 3,
+  "salto_tramo_m": 100,
+  "aoi": "datos/area_estudio.geojson"
+}

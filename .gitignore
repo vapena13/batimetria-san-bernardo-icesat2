@@ -1,0 +1,98 @@
+# Configuración personal y credenciales
+config.local.json
+.env
+.env.*
+!.env.example
+.netrc
+*.pem
+*token*.json
+# Datos y productos generados
+datos/*
+!datos/area_estudio.geojson
+*.h5
+*.hdf5
+*.parquet
+*.gpkg
+resultados/
+resultados_nube/
+figuras/
+_salida/
+revision_pdf/
+.quarto/
+informe2.typ
+# Entornos y cachés
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+resultados_atl03/
+
+# Productos de documentos y QGIS
+**/_salida/
+**/.quarto/
+*.qgd
+*.qgz~
+qgis/vista_previa.png
+
+# Recursos sincronizados al compilar
+documentos/radar/recursos/
+documentos/amep/recursos/
+
+# Temporales de compilacion y respaldos
+*.bak
+*.log
+*.aux
+*.out
+*.synctex.gz
+documentos/radar/informe.tex
+texput.*
+
+# Organización local, credenciales y archivos de compilación
+archivo_local/
+*.bak*
+*.tex
+!documentos/radar/plantilla_elsevier/*.tex
+!documentos/radar/_extensions/**/*.tex
+*.typ
+!**/typst-template.typ
+*.pdf
+*.html
+*.tif
+*.tiff
+*.zip
+*.joblib
+*.pkl
+*.key
+*.p12
+*.pfx
+*credentials*.json
+.netrc*
+.earthdata*
+!datos/README.md
+
+# Figuras utilizadas por el informe vigente
+!documentos/radar/recursos/
+documentos/radar/recursos/**
+!documentos/radar/recursos/**/
+!documentos/radar/recursos/final/cobertura_profundidad.png
+!documentos/radar/recursos/final/distribucion_profundidad.png
+!documentos/radar/recursos/final/errores_profundidad.png
+!documentos/radar/recursos/final/etopo_diagnostico.png
+!documentos/radar/recursos/final/perfiles_representativos.png
+!documentos/radar/recursos/final/rf_evaluacion.png
+!documentos/radar/recursos/final/sentinel2_entrada.png
+!documentos/radar/recursos/final/superficies_finales.png
+!documentos/radar/recursos/lidar/comparacion_detectores.png
+!documentos/radar/recursos/lidar/comparacion_dos_tramos.png
+!documentos/radar/recursos/mapas_finales/TRAYECTORIAS_VS_UNIDADES.jpg
+!documentos/radar/recursos/mapas_finales/batimetria_sentinel2.jpg
+!documentos/radar/recursos/mapas_finales/localizacion.jpg
+!documentos/radar/recursos/mapas_finales/profundidad_observada.jpg
+!documentos/radar/recursos/mapas_finales/trayectorias atl.jpg
+
+# Diagrama metodológico reproducible
+!documentos/radar/recursos/metodologia/flujo_metodologico.png
+!documentos/radar/recursos/metodologia/flujo_metodologico.pdf
+!documentos/radar/recursos/metodologia/flujo_metodologico.svg
