@@ -47,8 +47,8 @@ El dominio final contiene 88.930 retornos de 38 adquisiciones en 236,20 km². El
 
 ## Publicación en GitHub
 
-La carpeta ya contiene un repositorio Git local; el remoto lo configura la autora. No se han creado commits ni publicado archivos durante esta organización.
+Repositorio: https://github.com/vapena13/batimetria-san-bernardo-icesat2. La rama principal es `main`.
 
-Se excluyen credenciales, configuración personal, datos pesados, resultados, respaldos y compilaciones. Los JPG cartográficos y las figuras del artículo sí se incluyen. Los datos externos conservan sus condiciones de uso y atribuciones; este repositorio no les asigna una licencia nueva. Revisar `git status --short` antes del primer commit.
+Se excluyen credenciales, configuración personal, datos pesados, resultados, respaldos y compilaciones. Los JPG cartográficos y las figuras del artículo sí se incluyen. Los datos externos conservan sus condiciones de uso y atribuciones; este repositorio no les asigna una licencia nueva. Revisar `git status --short` antes de cada commit.
 
 El proyecto conserva rutas locales en algunos scripts históricos. La compilación del informe usa rutas relativas; una reproducción completa requiere restituir las entradas descritas en `datos/README.md` y revisar la configuración. Las versiones de la raíz anteriores a esta organización se guardan en `archivo_local/raiz_anterior`.
