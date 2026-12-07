@@ -10,7 +10,7 @@ d=gpd.read_file(R/'resultados/puntos/atl24_seleccion.gpkg',layer='puntos_selecci
 d=d[d.geometry.intersects(a.geometry.union_all())].reset_index(drop=True)
 assert len(d)==88930,len(d)
 d['pid']=d.index
-u=gpd.read_file(next((R/'datos').glob('*.shp')),encoding='utf-8').to_crs(32618)
+u=gpd.read_file(R/'datos/unidades_bioticas/unidades_bioticas.gpkg',layer='unidades_bioticas').to_crs(32618)
 u['geometry']=u.geometry.make_valid()
 u=gpd.clip(u,a,keep_geom_type=True)
 u['U_Biotica']=u.U_Biotica.str.strip()

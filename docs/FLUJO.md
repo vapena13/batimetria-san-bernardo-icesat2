@@ -19,7 +19,7 @@ python scripts/flujo_sector_continuo.py figuras
 
 El área utiliza `datos/area_estudio.gpkg`, capa `area_escogida`, con corte norte UTM 1.090.000 m. No usa buffers alrededor de ATL24. Revisar el polígono antes de continuar. Preparar reutiliza bandas Sentinel-2 descargadas y separa entrenamiento y reserva antes del ajuste. Los productos vigentes están en `resultados/sector_continuo/fusion/`.
 
-No ejecutar `recortar_sector_sur.py` ni `repetir_radar_sector_sur.py` para sustituir este flujo: son alternativas anteriores. `amep_fusion_idw_kriging.py` y `graficar_amep_kriging.py` son dependencias del coordinador; ejecutarlos solos puede utilizar rutas de productos antiguos.
+Las alternativas antiguas de recorte se archivaron localmente y no forman parte del flujo publicado. `amep_fusion_idw_kriging.py` y `graficar_amep_kriging.py` son dependencias del coordinador; ejecutarlos solos puede utilizar rutas de productos antiguos.
 
 ## Evaluación y tablas
 

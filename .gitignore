@@ -96,3 +96,9 @@ documentos/radar/recursos/**
 !documentos/radar/recursos/metodologia/flujo_metodologico.png
 !documentos/radar/recursos/metodologia/flujo_metodologico.pdf
 !documentos/radar/recursos/metodologia/flujo_metodologico.svg
+
+# Entradas vectoriales y documentación necesarias
+!datos/area_estudio.gpkg
+!datos/area_final.geojson
+!datos/unidades_bioticas/
+!datos/unidades_bioticas/**

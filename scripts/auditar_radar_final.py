@@ -22,8 +22,8 @@ d=d.drop_duplicates(['archivo','gt','index_ph'])
 d['fecha']=pd.to_datetime(d.archivo.str[6:14]).dt.strftime('%Y-%m-%d')
 d['haz']=d['gt'].map({10:'gt1l',20:'gt1r',30:'gt2l',40:'gt2r',50:'gt3l',60:'gt3r'})
 d=d.loc[shapely.covers(geom,d.geometry.to_numpy())].copy()
-old=gpd.read_file(R/'resultados/area_final_radar_sector_sur/atl24_sector_sur.gpkg').to_crs(32618)
-same=set(zip(d.archivo,d.haz,d.index_ph))==set(zip(old.archivo,old.haz,old.index_ph))
+# La auditoría final no depende de productos históricos con otro dominio.
+same=None
 def stats(z):
  return dict(n=len(z),p05=float(z.quantile(.05)),mediana=float(z.median()),p95=float(z.quantile(.95)),min=float(z.min()),max=float(z.max()))
 cfg=json.loads((R/'config.json').read_text(encoding='utf-8-sig'))

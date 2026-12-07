@@ -14,4 +14,6 @@ Se mantienen las rutas originales para conservar importaciones y llamadas entre 
 | Contexto biótico y tesis | cruzar_atl24_unidades_bioticas.py |
 | QGIS | crear_qgis_entregas.py |
 
-Los demás archivos conservan ensayos y etapas anteriores. No constituyen una lista que deba ejecutarse de arriba abajo. La secuencia vigente está en `../docs/FLUJO.md`.
+Los scripts publicados incluyen las etapas necesarias de adquisición y análisis y las dependencias del flujo final. Los ensayos alternativos de dominios y selección óptica se archivaron localmente en archivo_local/scripts_historicos y se retiraron de la rama principal. La secuencia vigente está en `../docs/FLUJO.md`.
+
+`diagrama_metodologia.py` genera los formatos de la figura metodológica. `cerrar_cobertura_sdb.py` se conserva por su uso en el cuaderno óptico; los productos finales se generan con el coordinador.

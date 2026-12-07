@@ -11,13 +11,15 @@ Proyecto académico de Viviana Andrea Peña González: ICESat-2 ATL24, comparaci
 - **Guía de ejecución:** [docs/FLUJO.md](docs/FLUJO.md).
 - **Catálogo de código:** [scripts/README.md](scripts/README.md).
 - **Datos necesarios:** [datos/README.md](datos/README.md).
+- **Diccionario y productos:** [docs/DATOS_Y_PRODUCTOS.md](docs/DATOS_Y_PRODUCTOS.md).
+- **Unidades bióticas:** [datos/unidades_bioticas](datos/unidades_bioticas).
 
 ## Estructura
 
 ```text
 cuadernos/                 exploración y ejecución interactiva
 scripts/                   adquisición, procesamiento y evaluación
-datos/                     entradas locales; instrucciones y AOI versionados
+datos/                     áreas de estudio, unidades bióticas y metadatos
 documentos/radar/          informe Quarto y recursos de publicación
 documentos/amep/           documento AMEP
 documentos/compartido/     bibliografía y estilos compartidos
